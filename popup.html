@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Digital Softs - URL Scanner</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="app" id="app">
+
+    <!-- HEADER -->
+    <header class="header">
+      <div class="header-top">
+        <div class="header-brand">
+          <div class="header-logo">S</div>
+          <span class="header-title">Digital Softs</span>
+          <span class="header-badge">Extension</span>
+        </div>
+        <div class="header-actions">
+          <button class="header-btn" id="settingsBtn" title="Settings">S</button>
+        </div>
+      <div class="header-subtitle">
+        <span class="status-dot connected" id="statusDot"></span>
+        <span id="statusText">Ready to scan</span>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <div class="main" id="mainContent">
+
+      <!-- DEFAULT VIEW -->
+      <div id="defaultView">
+        <div class="input-section">
+          <div class="input-wrapper">
+            <span class="input-icon">L</span>
+            <input type="text" class="url-input" id="urlInput" placeholder="Paste a URL to scan..." autocomplete="off" spellcheck="false" />
+            <button class="url-input-clear" id="clearBtn">X</button>
+          </div>
+
+          <div class="options-row">
+            <label class="option-toggle active" id="aiToggle">
+              <span class="label-text">AI Agent</span>
+            </label>
+            <label class="option-toggle active" id="intelToggle">
+              <span class="label-text">Threat Intel</span>
+            </label>
+          </div>
+
+          <button class="btn-primary" id="scanBtn">Scan URL</button>
+        </div>
+
+        <div class="divider">
+          <span>Or scan email</span>
+        </div>
+
+        <div class="scan-email-section">
+          <div class="scan-email-header">
+            <span class="scan-email-title">Scan Current Email</span>
+          </div>
+          <button class="btn-scan-email" id="scanEmailBtn">Scan All Links in Email</button>
+        </div>
+
+      <!-- LOADING VIEW -->
+      <div class="loading-state" id="loadingView" style="display:none;">
+        <div class="spinner"></div>
+        <div class="loading-text">
+          Analyzing <strong id="loadingUrl">URL</strong>...
+        </div>
+
+      <!-- RESULT VIEW -->
+      <div id="resultView" style="display:none;">
+        <div class="panel">
+          <div class="panel-header">
+            <h3>Analysis Result</h3>
+            <button class="btn-secondary btn-small" id="newScanBtn">+ New Scan</button>
+          </div>
+          <div class="panel-body">
+
+            <div class="result-badge safe" id="resultBadge">SAFE</div>
+
+            <div class="result-url-display">
+              <div class="url-text" id="resultUrlDisplay">https://example.com</div>
+
+            <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text-muted);margin:6px 0 4px;">
+              <span>Confidence</span>
+              <span id="resultConfidence">99.9%</span>
+            </div>
+            <div style="background:var(--border-color);border-radius:6px;height:8px;overflow:hidden;">
+              <div id="confBar" style="height:100%;border-radius:6px;background:var(--safe);transition:width 0.6s;"></div>
+
+            <div id="modelResults" style="margin:12px 0;"></div>
+
+            <div class="ai-box" id="resultAiBox" style="display:none;">
+              <div class="ai-box-header">
+                AI Security Agent
+                <span class="badge" id="aiSource">Rule-Based</span>
+              </div>
+              <div class="ai-box-content" id="aiExplanation"></div>
+              <div style="font-size:11px;color:var(--text-muted);margin-top:4px;" id="aiRiskSummary"></div>
+
+            <div class="threat-box" id="resultIntelBox" style="display:none;">
+              <div class="threat-box-header">External Threat Intelligence</div>
+              <div id="intelComparison" style="font-size:12px;color:var(--text-muted);margin-bottom:4px;"></div>
+              <div id="intelDetails" style="font-size:11px;color:var(--text-dark);"></div>
+
+          </div>
+      </div>
+
+      <!-- EMAIL RESULTS VIEW -->
+      <div id="emailResultsView" style="display:none;">
+        <div class="panel">
+          <div class="panel-header">
+            <h3>Email Link Scan</h3>
+          </div>
+          <div class="panel-body">
+            <div id="emailStats" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;"></div>
+            <div id="emailResultsList"></div>
+        </div>
+
+      <!-- EMPTY VIEW -->
+      <div class="empty-state" id="emptyView" style="display:none;">
+        <div class="empty-state-title">No URLs Found</div>
+        <div class="empty-state-text">No URLs found in the current page.</div>
+
+      <!-- ERROR VIEW -->
+      <div class="error-state" id="errorView" style="display:none;">
+        <div class="error-state-text" id="errorText">Something went wrong.</div>
+
+    </div>
+
+    <!-- SETTINGS PANEL -->
+    <div class="settings-panel" id="settingsPanel">
+      <div class="settings-header">
+        <div class="settings-title">Settings</div>
+        <button class="settings-close" id="settingsClose">X</button>
+      </div>
+
+      <div class="settings-group">
+        <label class="settings-label">API Base URL</label>
+        <input class="settings-input" id="settingsApiBase" placeholder="http://localhost:8000" />
+      </div>
+
+      <div class="settings-group">
+        <label class="settings-label">API Key (optional)</label>
+        <input class="settings-input" id="settingsApiKey" placeholder="sk_live_..." type="password" />
+      </div>
+
+      <div class="toggle-switch">
+        <span class="toggle-switch-label">Auto-scan URLs on email pages</span>
+        <div class="toggle-switch-track" id="autoScanToggle">
+          <div class="knob"></div>
+      </div>
+
+      <div class="toggle-switch">
+        <span class="toggle-switch-label">Show notifications for threats</span>
+        <div class="toggle-switch-track active" id="notifToggle">
+          <div class="knob"></div>
+      </div>
+
+      <div class="settings-actions">
+        <button class="btn-primary" id="settingsSave">Save Settings</button>
+      </div>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+      <span class="footer-text">Digital Softs v1.0.0</span>
+    </footer>
+
+    <!-- TOAST -->
+    <div class="toast" id="toast"></div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
