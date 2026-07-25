@@ -55,7 +55,7 @@ except ImportError:
 
 from fastapi import FastAPI, HTTPException, Response, Depends, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import text
@@ -928,6 +928,29 @@ def health(db: Session = Depends(get_db)):
 @app.get("/favicon.ico")
 def favicon():
     return Response(status_code=204)
+
+@app.get("/robots.txt", include_in_schema=False)
+def robots_txt():
+    return Response(
+        content="User-agent: *\nAllow: /\nSitemap: http://urldetect.tucpos.com/sitemap.xml\n",
+        media_type="text/plain",
+    )
+
+@app.get("/sitemap.xml", include_in_schema=False)
+def sitemap_xml():
+    return Response(
+        content=(
+            '<?xml version="1.0" encoding="UTF-8"?>\n'
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+            '  <url>\n'
+            '    <loc>http://urldetect.tucpos.com/</loc>\n'
+            '    <changefreq>weekly</changefreq>\n'
+            '    <priority>1.0</priority>\n'
+            '  </url>\n'
+            '</urlset>\n'
+        ),
+        media_type="application/xml",
+    )
 
 @app.post("/predict")
 def predict(
